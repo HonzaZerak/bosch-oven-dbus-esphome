@@ -91,7 +91,7 @@ The complete ESPHome firmware is in **[`bosch-oven-dbus.yaml`](bosch-oven-dbus.y
 
 1. In the ESPHome Device Builder (Home Assistant add-on) create a new device and replace its YAML with the content of `bosch-oven-dbus.yaml`
    (or copy the file into your `esphome/` folder).
-2. Add these keys to your ESPHome `secrets.yaml`: `wifi_ssid`, `wifi_password`, `api_encryption_key`, `ap_password`
+2. Add these keys to your ESPHome `secrets.yaml`: `wifi_ssid`, `wifi_password`, `api_encryption_key`, `ota_password`, `ap_password`
    (only the ones the YAML uses – look for `!secret`).
 3. Adjust the pins / sensor addresses marked in the comments, then **Install** (first time over USB, later over Wi-Fi).
 4. Home Assistant discovers the device automatically (ESPHome integration).
