@@ -183,7 +183,7 @@ interval:
 sensor:
   - platform: template
     id: teplota
-    name: "Oven temperature"
+    name: "Temperature"
     unit_of_measurement: "°C"
     device_class: temperature
     state_class: measurement
@@ -257,7 +257,7 @@ binary_sensor:
     device_class: problem
   - platform: template
     id: linka_ok
-    name: "Oven bus OK"
+    name: "Bus OK"
     device_class: connectivity
     entity_category: diagnostic
 
@@ -276,11 +276,11 @@ text_sensor:
     icon: mdi:bell-ring-outline
   - platform: template
     id: cas_trouba
-    name: "Oven clock"
+    name: "Clock"
     icon: mdi:clock-outline
   - platform: template
     id: cas_surove
-    name: "Oven clock raw"
+    name: "Clock raw"
     entity_category: diagnostic
   - platform: template
     id: posledni_neznama

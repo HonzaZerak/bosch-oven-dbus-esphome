@@ -13,7 +13,7 @@ An ESP8266 (NodeMCU) reads the bus – **it never sends anything to the oven**.
 
 | Entity | Description |
 |---|---|
-| Oven temperature | actual cavity temperature (°C) |
+| Temperature | actual cavity temperature (°C) |
 | Function | all 13 heating functions by name (4D hot air, top/bottom heat, grill, pizza, …) |
 | Set temperature / Grill level | target °C, or grill level 1–3 |
 | Heating | heating active |
@@ -22,7 +22,7 @@ An ESP8266 (NodeMCU) reads the bus – **it never sends anything to the oven**.
 | Finished | cooking timer ran out (oven sends an event) |
 | Power / Energy | power draw in W (from the bus) + kWh |
 | Panel state | off / display on / selecting / running |
-| Oven clock / Clock mismatch | oven time + detection of a power failure (clock reset) |
+| Clock / Clock mismatch | oven time + detection of a power failure (clock reset) |
 
 Not available on the bus: **remaining cooking time** (the panel keeps the countdown internally).
 
@@ -102,6 +102,40 @@ The complete ESPHome firmware is in **[`bosch-oven-dbus.yaml`](bosch-oven-dbus.y
 3. Adjust the pins / sensor addresses marked in the comments, then **Install** (first time over USB, later over Wi-Fi).
 4. Home Assistant discovers the device automatically (ESPHome integration).
 
+## Home Assistant examples
+Notify when the oven is preheated:
+```yaml
+automation:
+  - alias: "Oven preheated"
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.bosch_oven_preheated
+        to: "on"
+    actions:
+      - action: notify.mobile_app_your_phone
+        data:
+          title: "Oven"
+          message: "Preheated to {{ states('sensor.bosch_oven_set_temperature') }} °C"
+```
+Dashboard card:
+```yaml
+type: entities
+title: Oven
+entities:
+  - sensor.bosch_oven_function
+  - sensor.bosch_oven_temperature
+  - sensor.bosch_oven_set_temperature
+  - binary_sensor.bosch_oven_heating
+  - binary_sensor.bosch_oven_preheated
+  - binary_sensor.bosch_oven_door
+  - sensor.bosch_oven_power
+```
+
+## Troubleshooting
+* **"Bus OK" off / 0 frames per minute** – check the divider and that DATA is on pin 2 (pins counted from the bottom).
+* **Function shows "Unknown (code XX)"** – your oven uses other codes; set `log_vse: true` in the YAML and share the log.
+* **Never connect pin 1 (24 V) to the ESP.**
+
 ## ⚠️ Safety & disclaimer
 
 * The oven is hard-wired to **230/400 V**. **Switch off the circuit breaker** before opening anything.
@@ -110,4 +144,22 @@ The complete ESPHome firmware is in **[`bosch-oven-dbus.yaml`](bosch-oven-dbus.y
 * Opening the appliance voids the warranty. **You do this at your own risk.**
 * Not affiliated with BSH / Bosch. "Bosch" is a trademark of its owner, used only to describe compatibility.
 
----
+## More projects by ZetorX
+
+* [samsung-washer-ww90ta-esphome](https://github.com/HonzaZerak/samsung-washer-ww90ta-esphome) – Samsung WW90TA washer – panel line sniffer
+* [aeg-dryer-macs-esphome](https://github.com/HonzaZerak/aeg-dryer-macs-esphome) – AEG/Electrolux condenser dryer – MACS bus
+* [opentherm-boiler-esphome](https://github.com/HonzaZerak/opentherm-boiler-esphome) – OpenTherm gas boiler control (DIYLESS shield)
+* [gas-meter-pulse-counter-esphome](https://github.com/HonzaZerak/gas-meter-pulse-counter-esphome) – Gas meter pulse counter, reading stored in flash
+* [grundfos-upm3-pwm-monitor-esphome](https://github.com/HonzaZerak/grundfos-upm3-pwm-monitor-esphome) – Grundfos UPM3 circulation pump monitor (PWM feedback)
+* [tigo-taptap-usr-dr134-home-assistant](https://github.com/HonzaZerak/tigo-taptap-usr-dr134-home-assistant) – Tigo optimizers without cloud – USR-DR134 + TapTap
+* [acer-projector-rs232-esphome](https://github.com/HonzaZerak/acer-projector-rs232-esphome) – Acer projector – RS232 control & lamp hours
+* [wattrouter-eco-usb-reader](https://github.com/HonzaZerak/wattrouter-eco-usb-reader) – WATTrouter ECO – USB read-only reader
+* [electricity-meter-dlms-esphome](https://github.com/HonzaZerak/electricity-meter-dlms-esphome) – Smart electricity meter EG.D (DLMS RS485, RJ-12)
+
+## Author
+
+**ZetorX** – ☕ [ko-fi.com/honza26255](https://ko-fi.com/honza26255)
+
+## License
+
+MIT – see [LICENSE](LICENSE).
