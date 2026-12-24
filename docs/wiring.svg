@@ -6,12 +6,12 @@
 <!-- trouba -->
 <rect x="40" y="110" width="300" height="560" rx="16" fill="#f3f4f6" stroke="#333" stroke-width="3"/>
 <text x="190" y="145" text-anchor="middle" font-size="24" font-weight="bold">OVEN</text>
-<text x="190" y="170" text-anchor="middle" font-size="15" fill="#555">connector at the control panel</text>
+<text x="190" y="170" text-anchor="middle" font-size="15" fill="#555">connector at the control panel</text><text x="190" y="190" text-anchor="middle" font-size="14" fill="#c05000">all wires orange – count from the bottom</text>
 <g font-size="18">
-<rect x="60" y="215" width="40" height="34" fill="#f28c28" stroke="#333"/><text x="80" y="238" text-anchor="middle" font-weight="bold">1</text><text x="112" y="238">orange  24 V</text>
-<rect x="60" y="335" width="40" height="34" fill="#fff" stroke="#f28c28" stroke-width="5"/><text x="80" y="358" text-anchor="middle" font-weight="bold">2</text><text x="112" y="358">white/orange  DATA</text>
-<rect x="60" y="455" width="40" height="34" fill="#1f5fd1" stroke="#333"/><text x="80" y="478" text-anchor="middle" font-weight="bold" fill="#fff">3</text><text x="112" y="478">blue  GND</text>
-<rect x="60" y="575" width="40" height="34" fill="#fff" stroke="#1f5fd1" stroke-width="5"/><text x="80" y="598" text-anchor="middle" font-weight="bold">4</text><text x="112" y="598">white/blue  (idle)</text>
+<rect x="60" y="215" width="40" height="34" fill="#f28c28" stroke="#333"/><text x="80" y="238" text-anchor="middle" font-weight="bold">1</text><text x="112" y="238">pin 1 (bottom)  24 V</text>
+<rect x="60" y="335" width="40" height="34" fill="#f28c28" stroke="#333"/><text x="80" y="358" text-anchor="middle" font-weight="bold">2</text><text x="112" y="358">pin 2  DATA</text>
+<rect x="60" y="455" width="40" height="34" fill="#f28c28" stroke="#333"/><text x="80" y="478" text-anchor="middle" font-weight="bold">3</text><text x="112" y="478">pin 3  GND</text>
+<rect x="60" y="575" width="40" height="34" fill="#f28c28" stroke="#333"/><text x="80" y="598" text-anchor="middle" font-weight="bold">4</text><text x="112" y="598">pin 4 (top)  idle 5 V</text>
 </g>
 
 <!-- oranzova izolovana -->
@@ -80,5 +80,5 @@
 <text x="60" y="760" font-size="16">1. Solder the 10k + 36k resistors at the NodeMCU with everything unpowered.</text>
 <text x="60" y="786" font-size="16">2. Before connecting USB, measure D5/D6 vs G ≈ 2.9 V (never above 3.3 V!).</text>
 <text x="60" y="812" font-size="16">3. Flash the firmware on the bench first (ESPHome → Install).</text>
-<text x="60" y="834" font-size="16">4. Orange (24 V) stays insulated. Blue = GND = oven chassis.</text>
+<text x="60" y="834" font-size="16">4. Pin 1 (24 V) stays insulated. Pin 3 = GND = oven chassis. Measure before connecting!</text>
 </svg>

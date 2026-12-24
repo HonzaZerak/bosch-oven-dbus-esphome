@@ -1,6 +1,7 @@
 # Bosch Serie 8 oven (HBG6750S1 / HBG675x, no Home Connect) – READ-ONLY sniffer of the internal BSH D-Bus 2
 # Nothing is ever sent to the oven (UART RX only).
 # Wiring: see README.md / docs/wiring.png
+#   (all oven wires are orange – count pins from the BOTTOM up; colours below = my UTP extension)
 #   pin 1 orange  24 V  (bus supply)  – NEVER connect to the ESP
 #   pin 2 white/orange  DATA (5 V, 19200 8N1)  -> 36k (at the oven) -> D5 (GPIO14); D5 -> 10k+36k -> GND  (~2.9 V)
 #   pin 3 blue    GND (bonded to chassis)

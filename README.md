@@ -31,12 +31,18 @@ Not available on the bus: **remaining cooking time** (the panel keeps the countd
 
 ### Oven connector (control panel ↔ power board, 4 wires)
 
-| Pin | Colour (on my unit) | Function |
+**All 4 wires of the oven harness are orange** – identify them by **position**: with the connector as it sits
+on the control-panel board (wires leaving to the side), count **from the bottom up: 1-2-3-4**.
+
+| Pin (bottom → top) | Function | Example UTP extension colour |
 |---|---|---|
-| 1 | orange | **24 V** bus supply – **never connect to the ESP** |
-| 2 | white/orange | **DATA**, 5 V idle, 19200 8N1 |
-| 3 | blue | **GND** (bonded to the chassis) |
-| 4 | white/blue | 5 V idle, no traffic seen |
+| 1 (bottom) | **24 V** bus supply – **never connect to the ESP** | orange |
+| 2 | **DATA**, 5 V idle, 19200 8N1 | white/orange |
+| 3 | **GND** (bonded to the chassis) | blue |
+| 4 (top) | 5 V idle, no traffic seen | white/blue |
+
+Measure before connecting: pin 1 ≈ 24 V, pins 2 and 4 ≈ 5 V against pin 3 (GND / chassis).
+The UTP colours are just what I used for the extension cable – use any, but mark them.
 
 ![wiring](docs/wiring.png)
 
