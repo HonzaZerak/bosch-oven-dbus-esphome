@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="860" font-family="DejaVu Sans, Arial" font-size="20">
+<rect width="1400" height="860" fill="#ffffff"/>
+<text x="700" y="44" text-anchor="middle" font-size="30" font-weight="bold">Bosch HBG6750S1 oven → NodeMCU (read-only sniffer)</text>
+<text x="700" y="76" text-anchor="middle" font-size="18" fill="#555">Divider on each data line: 36k at the oven + (10k + 36k) at the ESP → ≈ 2.9 V at the ESP pin</text>
+
+<!-- trouba -->
+<rect x="40" y="110" width="300" height="560" rx="16" fill="#f3f4f6" stroke="#333" stroke-width="3"/>
+<text x="190" y="145" text-anchor="middle" font-size="24" font-weight="bold">OVEN</text>
+<text x="190" y="170" text-anchor="middle" font-size="15" fill="#555">connector at the control panel</text>
+<g font-size="18">
+<rect x="60" y="215" width="40" height="34" fill="#f28c28" stroke="#333"/><text x="80" y="238" text-anchor="middle" font-weight="bold">1</text><text x="112" y="238">orange  24 V</text>
+<rect x="60" y="335" width="40" height="34" fill="#fff" stroke="#f28c28" stroke-width="5"/><text x="80" y="358" text-anchor="middle" font-weight="bold">2</text><text x="112" y="358">white/orange  DATA</text>
+<rect x="60" y="455" width="40" height="34" fill="#1f5fd1" stroke="#333"/><text x="80" y="478" text-anchor="middle" font-weight="bold" fill="#fff">3</text><text x="112" y="478">blue  GND</text>
+<rect x="60" y="575" width="40" height="34" fill="#fff" stroke="#1f5fd1" stroke-width="5"/><text x="80" y="598" text-anchor="middle" font-weight="bold">4</text><text x="112" y="598">white/blue  (idle)</text>
+</g>
+
+<!-- oranzova izolovana -->
+<line x1="340" y1="232" x2="430" y2="232" stroke="#f28c28" stroke-width="6"/>
+<rect x="430" y="214" width="70" height="36" rx="8" fill="#222"/>
+<text x="520" y="230" font-size="17" fill="#c00" font-weight="bold">INSULATE – do not connect!</text>
+<text x="520" y="252" font-size="15" fill="#c00">(24 V would destroy the ESP)</text>
+
+<!-- data A -->
+<line x1="340" y1="352" x2="380" y2="352" stroke="#f28c28" stroke-width="6" stroke-dasharray="14 8"/>
+<rect x="380" y="336" width="90" height="32" fill="#e8c9a0" stroke="#333" stroke-width="2"/><text x="425" y="358" text-anchor="middle" font-weight="bold">36k</text>
+<line x1="470" y1="352" x2="1020" y2="352" stroke="#f28c28" stroke-width="6" stroke-dasharray="14 8"/>
+<!-- data B -->
+<line x1="340" y1="592" x2="380" y2="592" stroke="#1f5fd1" stroke-width="6" stroke-dasharray="14 8"/>
+<rect x="380" y="576" width="90" height="32" fill="#e8c9a0" stroke="#333" stroke-width="2"/><text x="425" y="598" text-anchor="middle" font-weight="bold">36k</text>
+<line x1="470" y1="592" x2="1020" y2="592" stroke="#1f5fd1" stroke-width="6" stroke-dasharray="14 8"/>
+<!-- GND -->
+<line x1="340" y1="472" x2="1020" y2="472" stroke="#1f5fd1" stroke-width="6"/>
+
+<!-- popis kabelu -->
+<rect x="560" y="390" width="290" height="50" rx="10" fill="#fff" stroke="#888" stroke-dasharray="6 4"/>
+<text x="705" y="422" text-anchor="middle" font-size="18" fill="#444">UTP cable ~2 m</text>
+<text x="425" y="320" text-anchor="middle" font-size="14" fill="#555">at the oven</text>
+
+<!-- delice u ESP -->
+<g>
+
+<rect x="740" y="380" width="40" height="0" />
+</g>
+<!-- deličA: vertikální rezistory od uzlu A dolu na GND -->
+<g>
+<line x1="960" y1="352" x2="960" y2="370" stroke="#000" stroke-width="3"/>
+<circle cx="960" cy="352" r="7" fill="#000"/>
+<rect x="944" y="370" width="32" height="40" fill="#e8c9a0" stroke="#333" stroke-width="2"/><text x="985" y="396" font-weight="bold" font-size="17">10k</text>
+<line x1="960" y1="410" x2="960" y2="418" stroke="#000" stroke-width="3"/>
+<rect x="944" y="418" width="32" height="40" fill="#e8c9a0" stroke="#333" stroke-width="2"/><text x="985" y="444" font-weight="bold" font-size="17">36k</text>
+<line x1="960" y1="458" x2="960" y2="472" stroke="#000" stroke-width="3"/><circle cx="960" cy="472" r="7" fill="#000"/>
+</g>
+<g>
+<circle cx="900" cy="592" r="7" fill="#000"/>
+<line x1="900" y1="592" x2="900" y2="572" stroke="#000" stroke-width="3"/>
+<rect x="884" y="532" width="32" height="40" fill="#e8c9a0" stroke="#333" stroke-width="2"/><text x="840" y="558" font-weight="bold" font-size="17">36k</text>
+<line x1="900" y1="532" x2="900" y2="524" stroke="#000" stroke-width="3"/>
+<rect x="884" y="484" width="32" height="40" fill="#e8c9a0" stroke="#333" stroke-width="2"/><text x="840" y="510" font-weight="bold" font-size="17">10k</text>
+<line x1="900" y1="484" x2="900" y2="472" stroke="#000" stroke-width="3"/><circle cx="900" cy="472" r="7" fill="#000"/>
+</g>
+<line x1="760" y1="352" x2="760" y2="352"/>
+
+<!-- NodeMCU -->
+<rect x="1020" y="280" width="320" height="380" rx="16" fill="#1a2a3a" stroke="#000" stroke-width="3"/>
+<text x="1180" y="312" text-anchor="middle" font-size="24" font-weight="bold" fill="#fff">NodeMCU</text>
+<text x="1190" y="333" text-anchor="middle" font-size="14" fill="#9fb">bosch-oven-dbus</text>
+<rect x="1020" y="338" width="70" height="30" fill="#ffd23f" stroke="#000"/><text x="1055" y="359" text-anchor="middle" font-weight="bold">D5</text>
+<rect x="1020" y="457" width="70" height="30" fill="#ffd23f" stroke="#000"/><text x="1055" y="478" text-anchor="middle" font-weight="bold">G</text>
+<rect x="1020" y="577" width="70" height="30" fill="#ffd23f" stroke="#000"/><text x="1055" y="598" text-anchor="middle" font-weight="bold">D6</text>
+<text x="1110" y="360" fill="#fff" font-size="16">DATA ≈ 2.9 V</text>
+<text x="1110" y="479" fill="#fff" font-size="16">ground</text>
+<text x="1110" y="599" fill="#fff" font-size="16">(optional) ≈ 2.9 V</text>
+<rect x="1150" y="640" width="60" height="40" rx="6" fill="#bbb" stroke="#000"/><text x="1180" y="666" text-anchor="middle" font-size="15">USB</text>
+<line x1="1180" y1="680" x2="1180" y2="730" stroke="#555" stroke-width="5"/>
+<text x="1180" y="752" text-anchor="middle" font-size="17">powered from a USB charger</text>
+
+<!-- poznámky -->
+<rect x="40" y="700" width="900" height="140" rx="12" fill="#fff7e0" stroke="#e0a800" stroke-width="2"/>
+<text x="60" y="732" font-size="18" font-weight="bold">Steps</text>
+<text x="60" y="760" font-size="16">1. Solder the 10k + 36k resistors at the NodeMCU with everything unpowered.</text>
+<text x="60" y="786" font-size="16">2. Before connecting USB, measure D5/D6 vs G ≈ 2.9 V (never above 3.3 V!).</text>
+<text x="60" y="812" font-size="16">3. Flash the firmware on the bench first (ESPHome → Install).</text>
+<text x="60" y="834" font-size="16">4. Orange (24 V) stays insulated. Blue = GND = oven chassis.</text>
+</svg>

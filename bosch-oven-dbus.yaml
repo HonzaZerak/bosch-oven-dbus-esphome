@@ -1,0 +1,288 @@
+# Bosch Serie 8 oven (HBG6750S1 / HBG675x, no Home Connect) – READ-ONLY sniffer of the internal BSH D-Bus 2
+# Nothing is ever sent to the oven (UART RX only).
+# Wiring: see README.md / docs/wiring.png
+#   pin 1 orange  24 V  (bus supply)  – NEVER connect to the ESP
+#   pin 2 white/orange  DATA (5 V, 19200 8N1)  -> 36k (at the oven) -> D5 (GPIO14); D5 -> 10k+36k -> GND  (~2.9 V)
+#   pin 3 blue    GND (bonded to chassis)
+#   pin 4 white/blue    idle 5 V (no traffic seen)
+
+esphome:
+  name: bosch-oven-dbus
+  friendly_name: Bosch Oven
+
+esp8266:
+  board: nodemcuv2
+
+logger:
+  baud_rate: 0
+  level: DEBUG
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    ssid: "Bosch-Oven-Fallback"
+
+captive_portal:
+
+api:
+
+ota:
+  - platform: esphome
+
+# Protocol (decoded 2026-12-23): BSH D-Bus 2, 19200 8N1, line A (white/orange).
+# Frame: [L][dest][cmd hi][cmd lo][data...] (L = number of bytes from cmd) [CRC16-XMODEM, 2 B] + ACK byte (dest&0xF0|0x0A)
+#   dest 0x21 (panel <- power board):  72 06 01 TT TT    = oven cavity temperature (°C)
+#                                      72 17 01 XX       = door 01 closed / 00 open
+#                                      72 39 00 PP PP .. = power draw (W)
+#                                      72 1F SS SS SS 07 DE 01 02 = clock (seconds since midnight; date unused)
+#   dest 0x11 (power board <- panel):  72 01 01 FN TT TT = heating function + set temperature (grill 07/08: level 1-3)
+#     FN: 00 off, 05 4D hot air, 02 top/bottom heat, 2E hot air eco, 03 top/bottom eco, 06 hot air grilling,
+#         08 full-surface grill, 07 centre-surface grill, 0C pizza setting, 18 slow cooking, 0B bottom heat,
+#         0A defrost, 0E keep warm, 0F plate warming
+#                                      72 0D 01 FF/00    = heating active / inactive
+#                                      72 04 01 01/00    = heating running / paused (start-stop, door)
+#   dest 0x41:                         72 23 00 SS 00 00 = panel state (00 off, 03 display on, 0C setting time, 33/F0 selecting, C0 running)
+#                                      72 0C ..          = events (04 00 3C program finished, 0A 00 01 switched off, 09 00 01 switched on)
+#   dest 0x01 broadcast:               70 00 01/00       = appliance on / off
+# NOT on the bus: cooking duration / remaining time (kept inside the panel).
+
+time:
+  - platform: homeassistant
+    id: hatime
+
+uart:
+  - id: linka_a
+    rx_pin: GPIO14
+    baud_rate: 19200
+    rx_buffer_size: 1024
+
+globals:
+  - { id: buf, type: "std::vector<uint8_t>" }
+  - { id: ramcu, type: uint32_t, initial_value: "0" }
+  - { id: posledni_ms, type: uint32_t, initial_value: "0" }
+  - { id: log_vse, type: bool, initial_value: "false" }   # true = log every frame (for decoding)
+  - { id: cil_tepl, type: int, initial_value: "0" }
+  - { id: akt_tepl, type: int, initial_value: "0" }
+
+interval:
+  - interval: 20ms
+    then:
+      - lambda: |-
+          auto &b = id(buf);
+          uint8_t c;
+          while (id(linka_a).available()) { id(linka_a).read_byte(&c); b.push_back(c); }
+          auto crc16 = [](const uint8_t *d, size_t n) -> uint16_t {
+            uint16_t r = 0;
+            for (size_t i = 0; i < n; i++) { r ^= (uint16_t) d[i] << 8;
+              for (int k = 0; k < 8; k++) r = (r & 0x8000) ? (r << 1) ^ 0x1021 : (r << 1); }
+            return r; };
+          while (b.size() >= 6) {
+            uint8_t L = b[0];
+            if (L < 2 || L > 40) { b.erase(b.begin()); continue; }
+            size_t n = L + 2;                 // L, dest, L data bytes
+            if (b.size() < n + 2) break;      // wait for the rest
+            uint16_t cr = (b[n] << 8) | b[n + 1];
+            if (crc16(b.data(), n) != cr) { b.erase(b.begin()); continue; }
+            std::vector<uint8_t> f(b.begin(), b.begin() + n);
+            size_t drop = n + 2;
+            if (b.size() > drop && b[drop] == ((f[1] & 0xF0) | 0x0A)) drop++;
+            b.erase(b.begin(), b.begin() + drop);
+            id(ramcu)++; id(posledni_ms) = millis();
+            if (id(log_vse)) { std::string h; char x[4]; for (auto v : f) { sprintf(x, "%02X ", v); h += x; } ESP_LOGI("ramec", "%s", h.c_str()); }
+            uint8_t cil = f[1];
+            if (L < 2 || f[2] != 0x72) { goto nezname; }
+            {
+              uint8_t cmd = f[3];
+              const uint8_t *d = f.data() + 4; int dl = L - 2;
+              if (cil == 0x21 && cmd == 0x06 && dl >= 3) {
+                int t = (d[1] << 8) | d[2]; id(akt_tepl) = t; id(teplota).publish_state(t);
+                // preheated: temperature function running and cavity reached set temp (-3 °C); latched until off/change
+                if (id(cil_tepl) >= 30 && t >= id(cil_tepl) - 3 && !id(nahrato).state) id(nahrato).publish_state(true);
+                continue; }
+              if (cil == 0x21 && cmd == 0x17 && dl >= 2) {
+                id(dvirka).publish_state(d[1] == 0x00);
+                if (d[1] == 0x00 && id(dopeceno).state) id(dopeceno).publish_state(false);   // food taken out
+                continue; }
+              if (cil == 0x11 && cmd == 0x01 && dl >= 4) {
+                uint8_t fn = d[1]; int t = (d[2] << 8) | d[3];
+                const char *nm;
+                bool gril = (fn == 0x07 || fn == 0x08);
+                switch (fn) { case 0x00: nm = "Off"; break;
+                  case 0x05: nm = "4D hot air"; break;      case 0x02: nm = "Top/bottom heat"; break;
+                  case 0x2E: nm = "Hot air eco"; break;     case 0x03: nm = "Top/bottom heat eco"; break;
+                  case 0x06: nm = "Hot air grilling"; break;
+                  case 0x08: nm = "Full-surface grill"; break;     case 0x07: nm = "Centre-surface grill"; break;
+                  case 0x0C: nm = "Pizza setting"; break;     case 0x18: nm = "Slow cooking"; break;
+                  case 0x0B: nm = "Bottom heat"; break;          case 0x0A: nm = "Defrost"; break;
+                  case 0x0E: nm = "Keep warm"; break;    case 0x0F: nm = "Plate warming"; break;
+                  default: nm = nullptr; }
+                if (nm) id(funkce).publish_state(nm);
+                else { char x[24]; sprintf(x, "Unknown (code %02X)", fn); id(funkce).publish_state(x); }
+                id(funkce_kod).publish_state(fn);
+                id(nastavena).publish_state((fn == 0 || gril) ? 0 : t);
+                if (fn != 0 && id(dopeceno).state) id(dopeceno).publish_state(false);
+                int novy = (fn == 0 || gril) ? 0 : t;
+                if (novy != id(cil_tepl)) {
+                  id(cil_tepl) = novy;
+                  id(nahrato).publish_state(novy >= 30 && id(akt_tepl) >= novy - 3);
+                }
+                id(stupen_grilu).publish_state(gril ? t : 0);
+                continue; }
+              if (cil == 0x11 && cmd == 0x0D && dl >= 2) { id(ohrev).publish_state(d[1] != 0x00); continue; }
+              if (cil == 0x41 && cmd == 0x23 && dl >= 2) {
+                uint8_t s = d[1]; const char *nm;
+                switch (s) { case 0x00: nm = "Off"; break; case 0x03: nm = "Display on"; break;
+                  case 0x0C: nm = "Setting time"; break; case 0x33: case 0xF0: nm = "Selecting"; break;
+                  case 0xC0: nm = "Running"; break; default: nm = nullptr; }
+                if (nm) id(stav_panelu).publish_state(nm);
+                else { char x[24]; sprintf(x, "Unknown (%02X)", s); id(stav_panelu).publish_state(x); }
+                continue; }
+              if (cil == 0x21 && cmd == 0x1F && dl >= 7) {
+                uint32_t sec = ((uint32_t) d[0] << 16) | (d[1] << 8) | d[2];
+                int rok = (d[3] << 8) | d[4];
+                char x[40]; sprintf(x, "%d:%02d", (int)(sec / 3600), (int)((sec % 3600) / 60));
+                id(cas_trouba).publish_state(x);
+                sprintf(x, "%02X %02X %02X %02X %02X %02X %02X", d[0], d[1], d[2], d[3], d[4], d[5], d[6]);
+                id(cas_surove).publish_state(x);
+                // the oven never sets the date (always 2014-01-02) -> power failure = oven clock differs from HA by > 10 min
+                auto now = id(hatime).now();
+                if (now.is_valid()) {
+                  int ha = now.hour * 3600 + now.minute * 60 + now.second;
+                  int dif = abs((int) sec - ha); if (dif > 43200) dif = 86400 - dif;
+                  id(hodiny_nenastaveny).publish_state(dif > 600);
+                }
+                continue; }
+              if (cil == 0x21 && cmd == 0x39 && dl >= 3) { id(prikon).publish_state((d[1] << 8) | d[2]); continue; }
+              if (cil == 0x41 && cmd == 0x0C && dl >= 1) {
+                if (d[0] == 0x04) { id(dopeceno).publish_state(true); id(udalost).publish_state("Finished"); }
+                else if (d[0] == 0x0A) id(udalost).publish_state("Switched off");
+                else if (d[0] == 0x09) id(udalost).publish_state("Switched on");
+                else { char x[24]; sprintf(x, "Event %02X", d[0]); id(udalost).publish_state(x); }
+                continue; }
+              if (cmd == 0x20 || cmd == 0x22 || cmd == 0x3A) continue;  // buttons, misc
+            }
+            nezname:
+            {
+              std::string h; char x[4];
+              for (auto v : f) { sprintf(x, "%02X ", v); h += x; }
+              if (!h.empty()) h.pop_back();
+              id(posledni_neznama).publish_state(h);
+              ESP_LOGI("oven", "unknown frame: %s", h.c_str());
+            }
+          }
+          if (b.size() > 300) b.clear();
+
+  - interval: 60s
+    then:
+      - lambda: |-
+          id(ramcu_min).publish_state(id(ramcu)); id(ramcu) = 0;
+          id(linka_ok).publish_state(millis() - id(posledni_ms) < 30000);
+
+sensor:
+  - platform: template
+    id: teplota
+    name: "Oven temperature"
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 0
+    filters:
+      - delta: 0.5
+  - platform: template
+    id: nastavena
+    name: "Set temperature"
+    unit_of_measurement: "°C"
+    device_class: temperature
+    accuracy_decimals: 0
+  - platform: template
+    id: stupen_grilu
+    name: "Grill level"
+    accuracy_decimals: 0
+    icon: mdi:grill
+  - platform: template
+    id: prikon
+    name: "Power"
+    unit_of_measurement: "W"
+    device_class: power
+    state_class: measurement
+    accuracy_decimals: 0
+  - platform: integration
+    sensor: prikon
+    name: "Energy"
+    time_unit: h
+    unit_of_measurement: "kWh"
+    device_class: energy
+    state_class: total_increasing
+    accuracy_decimals: 3
+    restore: true
+    filters:
+      - multiply: 0.001
+  - platform: template
+    id: funkce_kod
+    name: "Function code"
+    accuracy_decimals: 0
+    entity_category: diagnostic
+  - platform: template
+    id: ramcu_min
+    name: "Frames per minute"
+    unit_of_measurement: "/min"
+    accuracy_decimals: 0
+    entity_category: diagnostic
+  - platform: wifi_signal
+    name: "WiFi signal"
+    update_interval: 60s
+
+binary_sensor:
+  - platform: template
+    id: dvirka
+    name: "Door"
+    device_class: door
+  - platform: template
+    id: ohrev
+    name: "Heating"
+    device_class: heat
+  - platform: template
+    id: dopeceno
+    name: "Finished"
+    icon: mdi:food-turkey
+  - platform: template
+    id: nahrato
+    name: "Preheated"
+    icon: mdi:thermometer-check
+  - platform: template
+    id: hodiny_nenastaveny
+    name: "Clock mismatch (power failure)"
+    device_class: problem
+  - platform: template
+    id: linka_ok
+    name: "Oven bus OK"
+    device_class: connectivity
+    entity_category: diagnostic
+
+text_sensor:
+  - platform: template
+    id: funkce
+    name: "Function"
+    icon: mdi:stove
+  - platform: template
+    id: stav_panelu
+    name: "Panel state"
+    icon: mdi:gesture-tap-button
+  - platform: template
+    id: udalost
+    name: "Last event"
+    icon: mdi:bell-ring-outline
+  - platform: template
+    id: cas_trouba
+    name: "Oven clock"
+    icon: mdi:clock-outline
+  - platform: template
+    id: cas_surove
+    name: "Oven clock raw"
+    entity_category: diagnostic
+  - platform: template
+    id: posledni_neznama
+    name: "Last unknown frame"
+    icon: mdi:code-brackets
+    entity_category: diagnostic

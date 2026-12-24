@@ -1,0 +1,100 @@
+# Bosch Serie 8 oven → Home Assistant (BSH D-Bus 2 sniffer, ESPHome)
+
+Bring a **Bosch built-in oven without Home Connect** (tested: **HBG6750S1**, Serie 8, 2017) into
+Home Assistant by **listening** to the internal bus between the control panel and the power board.
+An ESP8266 (NodeMCU) reads the bus – **it never sends anything to the oven**.
+
+> ☕ **Like it? Support the project:** [ko-fi.com/honza26255](https://ko-fi.com/honza26255) ☕ – thank you!
+
+## What you get in Home Assistant
+
+| Entity | Description |
+|---|---|
+| Oven temperature | actual cavity temperature (°C) |
+| Function | all 13 heating functions by name (4D hot air, top/bottom heat, grill, pizza, …) |
+| Set temperature / Grill level | target °C, or grill level 1–3 |
+| Heating | heating active |
+| Door | open / closed |
+| Preheated | set temperature reached |
+| Finished | cooking timer ran out (oven sends an event) |
+| Power / Energy | power draw in W (from the bus) + kWh |
+| Panel state | off / display on / selecting / running |
+| Oven clock / Clock mismatch | oven time + detection of a power failure (clock reset) |
+
+Not available on the bus: **remaining cooking time** (the panel keeps the countdown internally).
+
+## Hardware
+
+* ESP8266 NodeMCU (or D1 mini), USB charger
+* 4× 36 kΩ, 2× 10 kΩ resistors (or any divider giving ≈ 3 V from 5 V)
+* ~2 m of cable (UTP works well)
+
+### Oven connector (control panel ↔ power board, 4 wires)
+
+| Pin | Colour (on my unit) | Function |
+|---|---|---|
+| 1 | orange | **24 V** bus supply – **never connect to the ESP** |
+| 2 | white/orange | **DATA**, 5 V idle, 19200 8N1 |
+| 3 | blue | **GND** (bonded to the chassis) |
+| 4 | white/blue | 5 V idle, no traffic seen |
+
+![wiring](docs/wiring.png)
+
+Put the 36 kΩ series resistor **at the oven end** of the cable, the 10k+36k to GND at the ESP.
+
+## Protocol (BSH D-Bus 2)
+
+* 19200 baud, 8N1, idle high, single shared data line
+* Frame: `[L] [dest] [cmd hi] [cmd lo] [data …] [CRC16-XMODEM hi lo]` + ACK byte `(dest & 0xF0) | 0x0A`
+  (`L` = number of bytes starting at `cmd`)
+
+| dest | cmd | data | meaning |
+|---|---|---|---|
+| 0x21 | 72 06 | `01 TT TT` | cavity temperature °C |
+| 0x21 | 72 17 | `01 XX` | door: `01` closed, `00` open |
+| 0x21 | 72 39 | `00 PP PP …` | power draw (W) |
+| 0x21 | 72 1F | `SS SS SS 07 DE 01 02` | clock: seconds since midnight (date never set) |
+| 0x11 | 72 01 | `01 FN TT TT` | function `FN` + set temperature (grill: level 1–3) |
+| 0x11 | 72 0D | `01 FF/00` | heating active / inactive |
+| 0x11 | 72 04 | `01 01/00` | heating running / paused |
+| 0x41 | 72 23 | `00 SS 00 00` | panel state: 00 off, 03 display, 0C setting time, 33/F0 selecting, C0 running |
+| 0x41 | 72 0C | `04 00 3C` / `0A 00 01` / `09 00 01` | program finished / switched off / switched on |
+| 0x01 | 70 00 | `01` / `00` | appliance on / off |
+
+Function codes (`FN`): `00` off, `05` 4D hot air, `02` top/bottom heat, `2E` hot air eco,
+`03` top/bottom eco, `06` hot air grilling, `08` full-surface grill, `07` centre-surface grill,
+`0C` pizza, `18` slow cooking, `0B` bottom heat, `0A` defrost, `0E` keep warm, `0F` plate warming.
+
+Set `log_vse: true` in the YAML to log every frame – useful for decoding other models.
+Please open an issue with your model and captures!
+
+## Installation
+
+1. Copy `bosch-oven-dbus.yaml` into ESPHome, add `wifi_ssid` / `wifi_password` to your secrets.
+2. Flash the ESP on the bench (USB), then wire it to the oven as shown above.
+3. Add the device in Home Assistant (ESPHome integration).
+
+## ⚠️ Safety & disclaimer
+
+* The oven is hard-wired to **230/400 V**. **Switch off the circuit breaker** before opening anything.
+  The power board is not isolated from mains.
+* Measure only with the cover closed and probes on the low-voltage connector.
+* Opening the appliance voids the warranty. **You do this at your own risk.**
+* Not affiliated with BSH / Bosch. "Bosch" is a trademark of its owner, used only to describe compatibility.
+
+---
+
+### 🇨🇿 Česky
+
+Odposlech vnitřní sběrnice BSH D-Bus 2 u trouby Bosch Serie 8 (HBG6750S1) bez Home Connect přes ESP8266
+a ESPHome. ESP **jen poslouchá**, do trouby nic neposílá. HA získá teplotu, funkci, nastavenou teplotu,
+ohřev, dvířka, nahřáto, dopečeno, příkon a hodiny trouby. Zapojení a protokol viz výše.
+**Před otevřením trouby vypněte jistič – zásah je na vlastní riziko.**
+
+## Author
+
+**ZetorX** – ☕ [ko-fi.com/honza26255](https://ko-fi.com/honza26255)
+
+## License
+
+MIT – see [LICENSE](LICENSE).
