@@ -34,6 +34,9 @@ Not available on the bus: **remaining cooking time** (the panel keeps the countd
 **All 4 wires of the oven harness are orange** – identify them by **position**: with the connector as it sits
 on the control-panel board (wires leaving to the side), count **from the bottom up: 1-2-3-4**.
 
+![D-Bus connector X102 in place](docs/oven-panel-connector.jpg)
+*Oven pulled out of the cabinet: the D-Bus connector X102 on the back of the control-panel module, with the original 4-wire orange cable plugged in.*
+
 ![Oven connector – 4 orange wires, pin 1 at the bottom](docs/connector-photo.jpg)
 *Connector on the back of the control-panel module (next to the X102 label), oven pulled out. All four wires are orange; pin 1 is the bottom one.*
 
