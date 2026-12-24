@@ -58,7 +58,7 @@ The UTP colours are just what I used for the extension cable – use any, but ma
 Put the 36 kΩ series resistor **at the oven end** of the cable, the 10k+36k to GND at the ESP.
 
 ![Entities in Home Assistant](docs/ha-entities.png)
-*What you get in Home Assistant – real entities from my installation (entity names in Czech).*
+*What you get in Home Assistant – real entities and values from my installation.*
 
 ## Protocol (BSH D-Bus 2)
 
@@ -111,30 +111,3 @@ The complete ESPHome firmware is in **[`bosch-oven-dbus.yaml`](bosch-oven-dbus.y
 * Not affiliated with BSH / Bosch. "Bosch" is a trademark of its owner, used only to describe compatibility.
 
 ---
-
-### 🇨🇿 Česky
-
-Odposlech vnitřní sběrnice BSH D-Bus 2 u trouby Bosch Serie 8 (HBG6750S1) bez Home Connect přes ESP8266
-a ESPHome. ESP **jen poslouchá**, do trouby nic neposílá. HA získá teplotu, funkci, nastavenou teplotu,
-ohřev, dvířka, nahřáto, dopečeno, příkon a hodiny trouby. Zapojení a protokol viz výše.
-**Před otevřením trouby vypněte jistič – zásah je na vlastní riziko.**
-
-## More projects by ZetorX
-
-* [samsung-washer-ww90ta-esphome](https://github.com/HonzaZerak/samsung-washer-ww90ta-esphome) – Samsung WW90TA washer – panel line sniffer
-* [aeg-dryer-macs-esphome](https://github.com/HonzaZerak/aeg-dryer-macs-esphome) – AEG/Electrolux condenser dryer – MACS bus
-* [acer-projector-rs232-esphome](https://github.com/HonzaZerak/acer-projector-rs232-esphome) – Acer projector – RS232 control & lamp hours
-* [opentherm-boiler-esphome](https://github.com/HonzaZerak/opentherm-boiler-esphome) – OpenTherm gas boiler control (DIYLESS shield)
-* [gas-meter-pulse-counter-esphome](https://github.com/HonzaZerak/gas-meter-pulse-counter-esphome) – Gas meter pulse counter, reading stored in flash
-* [grundfos-upm3-pwm-monitor-esphome](https://github.com/HonzaZerak/grundfos-upm3-pwm-monitor-esphome) – Grundfos UPM3 circulation pump monitor (PWM feedback)
-* [tigo-taptap-usr-dr134-home-assistant](https://github.com/HonzaZerak/tigo-taptap-usr-dr134-home-assistant) – Tigo optimizers without cloud – USR-DR134 + TapTap
-* [wattrouter-eco-usb-reader](https://github.com/HonzaZerak/wattrouter-eco-usb-reader) – WATTrouter ECO – USB read-only reader
-* [electricity-meter-dlms-esphome](https://github.com/HonzaZerak/electricity-meter-dlms-esphome) – Smart electricity meter EG.D (DLMS RS485, RJ-12)
-
-## Author
-
-**ZetorX** – ☕ [ko-fi.com/honza26255](https://ko-fi.com/honza26255)
-
-## License
-
-MIT – see [LICENSE](LICENSE).
