@@ -34,6 +34,9 @@ Not available on the bus: **remaining cooking time** (the panel keeps the countd
 **All 4 wires of the oven harness are orange** – identify them by **position**: with the connector as it sits
 on the control-panel board (wires leaving to the side), count **from the bottom up: 1-2-3-4**.
 
+![Oven connector – 4 orange wires, pin 1 at the bottom](docs/connector-photo.jpg)
+*Connector on the back of the control-panel module (next to the X102 label), oven pulled out. All four wires are orange; pin 1 is the bottom one.*
+
 | Pin (bottom → top) | Function | Example UTP extension colour |
 |---|---|---|
 | 1 (bottom) | **24 V** bus supply – **never connect to the ESP** | orange |
