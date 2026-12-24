@@ -86,6 +86,16 @@ Please open an issue with your model and captures!
 2. Flash the ESP on the bench (USB), then wire it to the oven as shown above.
 3. Add the device in Home Assistant (ESPHome integration).
 
+## Code
+The complete ESPHome firmware is in **[`bosch-oven-dbus.yaml`](bosch-oven-dbus.yaml)**.
+
+1. In the ESPHome Device Builder (Home Assistant add-on) create a new device and replace its YAML with the content of `bosch-oven-dbus.yaml`
+   (or copy the file into your `esphome/` folder).
+2. Add these keys to your ESPHome `secrets.yaml`: `wifi_ssid`, `wifi_password`, `api_encryption_key`, `ap_password`
+   (only the ones the YAML uses – look for `!secret`).
+3. Adjust the pins / sensor addresses marked in the comments, then **Install** (first time over USB, later over Wi-Fi).
+4. Home Assistant discovers the device automatically (ESPHome integration).
+
 ## ⚠️ Safety & disclaimer
 
 * The oven is hard-wired to **230/400 V**. **Switch off the circuit breaker** before opening anything.
