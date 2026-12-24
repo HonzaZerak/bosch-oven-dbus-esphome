@@ -7,7 +7,7 @@ An ESP8266 (NodeMCU) reads the bus – **it never sends anything to the oven**.
 > ☕ **Like it? Support the project:** [ko-fi.com/honza26255](https://ko-fi.com/honza26255) ☕ – thank you!
 
 ![Bosch Serie 8 oven](docs/oven-front.jpg)
-*My oven (Bosch Serie 8, no Home Connect) baking with 4D hot air at 160 °C – the same values appear in Home Assistant (see the entities below).*
+*Control panel of my oven (Bosch Serie 8, no Home Connect) baking with 4D hot air at 160 °C – the same values appear in Home Assistant (see the entities below).*
 
 ## What you get in Home Assistant
 
