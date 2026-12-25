@@ -144,7 +144,7 @@ entities:
 * Opening the appliance voids the warranty. **You do this at your own risk.**
 * Not affiliated with BSH / Bosch. "Bosch" is a trademark of its owner, used only to describe compatibility.
 
-## More projects by ZetorX
+## More projects by OLAF
 
 * [samsung-washer-ww90ta-esphome](https://github.com/HonzaZerak/samsung-washer-ww90ta-esphome) – Samsung WW90TA washer – panel line sniffer
 * [aeg-dryer-macs-esphome](https://github.com/HonzaZerak/aeg-dryer-macs-esphome) – AEG/Electrolux condenser dryer – MACS bus
@@ -157,10 +157,11 @@ entities:
 * [electricity-meter-dlms-esphome](https://github.com/HonzaZerak/electricity-meter-dlms-esphome) – Smart electricity meter EG.D (DLMS RS485, RJ-12)
 * [tapo-c200-unbrick-uart-recovery](https://github.com/HonzaZerak/tapo-c200-unbrick-uart-recovery) – Tapo C200 v1 unbrick – UART console + hidden Ethernet recovery
 * [solax-ev-charger-solar-home-assistant](https://github.com/HonzaZerak/solax-ev-charger-solar-home-assistant) – SolaX X3-HAC EV charger – smart solar & off-peak charging (blueprints)
+* [home-assistant-voice-pe-custom-wake-word](https://github.com/HonzaZerak/home-assistant-voice-pe-custom-wake-word) – Voice PE – train your own wake word (Home Assistant add-on)
 
 ## Author
 
-**ZetorX** – ☕ [ko-fi.com/honza26255](https://ko-fi.com/honza26255)
+**OLAF** – ☕ [ko-fi.com/honza26255](https://ko-fi.com/honza26255)
 
 ## License
 
